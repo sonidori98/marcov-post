@@ -26,17 +26,29 @@ let buildModel order (posts: string[][]) =
 
     model
 
-/// 文末が出るか、次の語で maxLength 文字を超えるまで生成する
+/// 文末が出るか、次の語で maxLength 文字を超えるまで生成する。
+/// 文と一緒に「意外さ」(選んだ語の珍しさ -log2 p の平均)も返す
 let generate order maxLength (rng: Random) (model: Dictionary<string, ResizeArray<string>>) =
     let sb = StringBuilder()
 
-    let rec loop (state: string[]) length =
+    let rec loop (state: string[]) length total steps =
         let nexts = model[keyOf state]
         let next = nexts[rng.Next nexts.Count]
+        let mutable same = 0
+
+        for candidate in nexts do
+            if candidate = next then
+                same <- same + 1
+
+        let total = total - Math.Log(float same / float nexts.Count, 2.0)
+        let steps = steps + 1
 
         if next <> End && length + next.Length <= maxLength then
             sb.Append next |> ignore
-            loop (Array.append state[1..] [| next |]) (length + next.Length)
+            loop (Array.append state[1..] [| next |]) (length + next.Length) total steps
+        else
+            // 数語しかない文がたまたま高得点にならないように、分母は最低5にする
+            total / float (max 5 steps)
 
-    loop (Array.create order Start) 0
-    sb.ToString()
+    let surprise = loop (Array.create order Start) 0 0.0 0
+    sb.ToString(), surprise
