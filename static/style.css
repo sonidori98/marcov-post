@@ -29,10 +29,10 @@ body::after {
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
-/* 上下の段を同じ高さにして、ボタンを画面のちょうど中央に置く */
+/* 設定、ボタンを上に詰めて、残りを結果の表示に使う */
 main {
   display: grid;
-  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   justify-items: center;
   width: min(100%, 36rem);
   height: 100vh;
@@ -45,7 +45,7 @@ main {
 .settings, .output { width: 100%; min-height: 0; overflow-y: auto; }
 .settings { padding: 1rem 0 .75rem; }
 /* 結果は下段の中でスクロールする */
-.output { padding: .5rem .5rem calc(1rem + env(safe-area-inset-bottom)); }
+.output { margin-top: .5rem; padding: .5rem .5rem calc(1rem + env(safe-area-inset-bottom)); }
 button { font: inherit; cursor: pointer; touch-action: manipulation; }
 #generate {
   width: min(100%, 20rem);
@@ -134,10 +134,4 @@ li.dirt2 {
     #b08d5c;
   box-shadow: 3px 6px 12px #0009, inset 0 0 45px #3b1f08cc;
   border-radius: 14px 3px 18px 2px;
-}
-
-/* スマホ幅: ボタンを上に寄せて、残りを結果の表示に使う */
-@media (max-width: 600px) {
-  main { grid-template-rows: auto auto minmax(0, 1fr); }
-  .output { margin-top: .5rem; }
 }
