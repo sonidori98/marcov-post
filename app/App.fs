@@ -15,10 +15,19 @@ let button = element "generate" :?> HTMLButtonElement
 let results = element "results"
 let status = element "status"
 
-// 参照する語数と1件の最大文字数は固定(画面はボタンだけにする)
-let [<Literal>] Order = 2
-let [<Literal>] MaxLength = 280
 let [<Literal>] HistorySize = 20
+
+/// 入力欄の値を範囲内の整数にして、欄の表示もそろえる
+let readNumber id fallback minimum maximum =
+    let input = element id :?> HTMLInputElement
+
+    let value =
+        match Int32.TryParse input.value with
+        | true, v -> min maximum (max minimum v)
+        | _ -> fallback
+
+    input.value <- string value
+    value
 
 /// 新しい文を一番上に積む
 let addCard (text: string) =
@@ -39,25 +48,34 @@ let addCard (text: string) =
 
 let start (posts: string[][]) =
     let originals = HashSet<string>(posts |> Array.map (String.concat ""))
-    let model = Markov.buildModel Order posts
+    // 参照する語数ごとのモデルは、初めて使うときに作る
+    let models = Dictionary<int, Dictionary<string, ResizeArray<string>>>()
     let shown = HashSet<string>()
     let rng = Random()
 
     /// 原文の丸写しと表示済みの文を避けて1件作る
-    let rec next tries =
-        let text = Markov.generate Order MaxLength rng model
+    let rec next order maxLength tries =
+        let text = Markov.generate order maxLength rng models[order]
 
         if text <> "" && not (originals.Contains text) && shown.Add text then Some text
-        elif tries > 1 then next (tries - 1)
+        elif tries > 1 then next order maxLength (tries - 1)
         else None
 
     button.onclick <-
         fun _ ->
-            match next 100 with
-            | Some text ->
-                addCard text
-                status.textContent <- ""
-            | None -> status.textContent <- "新しい文が出ませんでした"
+            let count = readNumber "count" 1 1 HistorySize
+            let order = readNumber "order" 2 1 3
+            let maxLength = readNumber "maxLength" 280 10 1000
+
+            if not (models.ContainsKey order) then
+                models[order] <- Markov.buildModel order posts
+
+            let texts = List.init count (fun _ -> next order maxLength 100) |> List.choose id
+            List.iter addCard texts
+
+            status.textContent <-
+                if texts.Length = count then ""
+                else sprintf "新しい文は %d 件しか出ませんでした" texts.Length
 
     button.disabled <- false
     status.textContent <- ""
