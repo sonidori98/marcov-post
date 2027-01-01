@@ -15,57 +15,51 @@ let button = element "generate" :?> HTMLButtonElement
 let results = element "results"
 let status = element "status"
 
-/// 入力欄の値を範囲内の整数にする
-let readNumber id fallback minimum maximum =
-    match Int32.TryParse((element id :?> HTMLInputElement).value) with
-    | true, v -> min maximum (max minimum v)
-    | _ -> fallback
+// 参照する語数と1件の最大文字数は固定(画面はボタンだけにする)
+let [<Literal>] Order = 2
+let [<Literal>] MaxLength = 280
+let [<Literal>] HistorySize = 20
 
+/// 新しい文を一番上に積む
 let addCard (text: string) =
     let card = document.createElement "li"
     let body = document.createElement "p"
     // 本文は textContent で入れる(HTMLとして解釈させない)
     body.textContent <- text
     let copy = document.createElement "button" :?> HTMLButtonElement
+    copy.className <- "copy"
     copy.textContent <- "コピー"
-    copy.onclick <- fun _ -> copyText text (fun () -> copy.textContent <- "コピーしました")
+    copy.onclick <- fun _ -> copyText text (fun () -> copy.textContent <- "コピーした")
     card.appendChild body |> ignore
     card.appendChild copy |> ignore
-    results.appendChild card |> ignore
+    results.insertBefore (card, results.firstChild) |> ignore
+
+    if results.children.length > HistorySize then
+        results.removeChild results.lastChild |> ignore
 
 let start (posts: string[][]) =
     let originals = HashSet<string>(posts |> Array.map (String.concat ""))
-    let models = Dictionary<int, Dictionary<string, ResizeArray<string>>>()
+    let model = Markov.buildModel Order posts
+    let shown = HashSet<string>()
     let rng = Random()
 
-    let run () =
-        let count = readNumber "count" 10 1 50
-        let order = readNumber "order" 2 1 3
-        let maxLength = readNumber "maxLength" 280 1 1000
+    /// 原文の丸写しと表示済みの文を避けて1件作る
+    let rec next tries =
+        let text = Markov.generate Order MaxLength rng model
 
-        if not (models.ContainsKey order) then
-            models[order] <- Markov.buildModel order posts
+        if text <> "" && not (originals.Contains text) && shown.Add text then Some text
+        elif tries > 1 then next (tries - 1)
+        else None
 
-        // 原文の丸写しと重複は捨てる
-        let found = HashSet<string>()
-        let mutable tries = count * 100
-        results.textContent <- ""
-
-        while found.Count < count && tries > 0 do
-            tries <- tries - 1
-            let text = Markov.generate order maxLength rng models[order]
-
-            if text <> "" && not (originals.Contains text) && found.Add text then
+    button.onclick <-
+        fun _ ->
+            match next 100 with
+            | Some text ->
                 addCard text
+                status.textContent <- ""
+            | None -> status.textContent <- "新しい文が出ませんでした"
 
-        status.textContent <-
-            if found.Count < count then
-                sprintf "新しい文は %d 件しか生成できませんでした" found.Count
-            else
-                ""
-
-    button.onclick <- fun _ -> run ()
     button.disabled <- false
-    run ()
+    status.textContent <- ""
 
 loadJson "corpus.json" start (fun e -> status.textContent <- "読み込みに失敗しました: " + string e)
