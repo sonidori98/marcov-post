@@ -109,3 +109,9 @@ li p { margin: 0 0 .6rem; white-space: pre-wrap; overflow-wrap: anywhere; line-h
   background: #a8814f;
   border: 2px dashed var(--ink);
 }
+
+/* スマホ幅: ボタンを上に寄せて、残りを結果の表示に使う */
+@media (max-width: 600px) {
+  main { grid-template-rows: auto auto minmax(0, 1fr); }
+  .output { margin-top: .5rem; }
+}
