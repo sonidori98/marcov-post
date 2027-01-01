@@ -72,6 +72,8 @@ let start (posts: string[][]) =
 
             let texts = List.init count (fun _ -> next order maxLength 100) |> List.choose id
             List.iter addCard texts
+            // 新しい結果が見える位置に戻す
+            (element "output").scrollTop <- 0.0
 
             status.textContent <-
                 if texts.Length = count then ""
