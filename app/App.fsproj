@@ -8,6 +8,7 @@
   <ItemGroup>
     <Compile Include="../shared/Markov.fs" />
     <Compile Include="../shared/Score.fs" />
+    <Compile Include="../shared/Sources.fs" />
     <Compile Include="App.fs" />
   </ItemGroup>
 

@@ -101,7 +101,7 @@ li {
 }
 li:nth-child(even) { transform: rotate(.9deg); }
 li p { margin: 0 0 .6rem; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; }
-.tabs { display: flex; justify-content: center; gap: .5rem; }
+.tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
 .tabs button {
   padding: .35rem 1rem;
   color: var(--paper);
@@ -135,3 +135,13 @@ li.dirt2 {
   box-shadow: 3px 6px 12px #0009, inset 0 0 45px #3b1f08cc;
   border-radius: 14px 3px 18px 2px;
 }
+
+/* 元ネタ図鑑 */
+li details { max-width: none; margin: 0 0 .6rem; color: var(--ink); background: #0000001a; border-color: var(--ink); }
+.entry b { font-size: .8rem; }
+.entry p { margin: 0 0 .6rem; }
+li.known { padding-bottom: .4rem; }
+li.unknown { padding: .4rem 1rem; text-align: center; color: var(--paper); background: #1f100699; box-shadow: none; border: 2px dashed #a8814f80; }
+/* タブは1段に収める。傾けた背の高いカードで横スクロールが出ないようにする */
+.tabs button { padding: .35rem .6rem; font-size: .9rem; white-space: nowrap; }
+.output { overflow-x: hidden; padding-left: .8rem; padding-right: .8rem; }

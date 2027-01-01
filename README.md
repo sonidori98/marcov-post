@@ -3,7 +3,7 @@
 `posts.txt`(1行に1件、JSON文字列)から、単語単位のマルコフ連鎖で文を生成する静的Webアプリ。
 
 出力には、レア度(選んだ語の意外さ + 特徴ボーナス)と汚さ(言葉・叫び・文の壊れ具合)が付く。
-採点の基準は `shared/Score.fs`。お気に入りはブラウザの localStorage に保存する。
+採点の基準は `shared/Score.fs`。お気に入りと元ネタ図鑑(`shared/Sources.fs`)はブラウザの localStorage に保存する。
 
 ## 手元で動かす
 
