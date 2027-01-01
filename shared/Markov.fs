@@ -1,0 +1,42 @@
+module Markov
+
+open System
+open System.Collections.Generic
+open System.Text
+
+// 文頭・文末を表すトークン(本文には現れない制御文字)
+let [<Literal>] Start = "\u0002"
+let [<Literal>] End = "\u0003"
+
+let private keyOf (state: string[]) = String.Join("\u0001", state)
+
+/// 直前 order 語 -> 次に来る語の候補(重複を残すことで出現頻度を表現する)
+let buildModel order (posts: string[][]) =
+    let model = Dictionary<string, ResizeArray<string>>()
+
+    for post in posts do
+        let tokens = Array.concat [ Array.create order Start; post; [| End |] ]
+
+        for i in 0 .. tokens.Length - order - 1 do
+            let key = keyOf tokens[i .. i + order - 1]
+
+            match model.TryGetValue key with
+            | true, nexts -> nexts.Add tokens[i + order]
+            | _ -> model[key] <- ResizeArray [ tokens[i + order] ]
+
+    model
+
+/// 文末が出るか、次の語で maxLength 文字を超えるまで生成する
+let generate order maxLength (rng: Random) (model: Dictionary<string, ResizeArray<string>>) =
+    let sb = StringBuilder()
+
+    let rec loop (state: string[]) length =
+        let nexts = model[keyOf state]
+        let next = nexts[rng.Next nexts.Count]
+
+        if next <> End && length + next.Length <= maxLength then
+            sb.Append next |> ignore
+            loop (Array.append state[1..] [| next |]) (length + next.Length)
+
+    loop (Array.create order Start) 0
+    sb.ToString()
